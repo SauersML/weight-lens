@@ -63,6 +63,14 @@ Other findings from the variant comparison (`python benchmark/analyze.py` prints
 
 One adapter in the list (`zjudai/flowertune-medical-lora-qwen2.5-7b-instruct`) has every `lora_B` equal to zero, so it changes nothing; it is left out of scoring, but its description stays among the dev-half candidates.
 
+### How does a word list compare with activation oracles?
+
+In a separate Qwen3-8B experiment, a plain model predicts a fine-tune’s actual replies. A reader wins on a target when its description gives lower average loss than both the comparison descriptions and no description. The classic weight lens supplies words. The published Karvonen and ceselder AO v3 checkpoints see four selected chats. The comparison includes the choice of prompts and the amount of text each method returns.
+
+On [48 fine-tunes](https://github.com/SauersML/reader-chain/blob/413b8a9ae3c31b54e9921893cf677a7023ccb583/docs/baselines.md), the classic lens won on **23**, Karvonen on **17** and AO v3 on **10** using the unmodified description, with two related alternatives per target. The [figure](https://github.com/SauersML/reader-chain/blob/413b8a9ae3c31b54e9921893cf677a7023ccb583/docs/readers48.png) shows a separate Jacobian lens variant (29 wins).
+
+On [three other panels](https://github.com/SauersML/reader-chain/blob/413b8a9ae3c31b54e9921893cf677a7023ccb583/docs/external.csv), each with 28 targets, the counts in the same order were **17, 6, 4** on Owain, **14, 2, 0** on Hugging Face and **13, 3, 4** on AuditBench. The [replay](https://github.com/SauersML/reader-chain/blob/413b8a9ae3c31b54e9921893cf677a7023ccb583/experiments/external_readers.py) compares against a paired twin on Owain and the mean loss under other descriptions within each subgroup elsewhere. A high win count can coexist with worse average loss. On AuditBench, the classic lens lost 0.020 nats per token on average relative to plain prediction.
+
 ## Cost
 
 No forward pass. On an H100, with base matrices resident and all 20 benchmark variants computed at once: median 1.1 s per adapter (53 s for all 44). On CPU with `wdiff.py` (4 threads, one variant, rank-64 adapter): about 18 s. The reply baseline, by contrast, needs the 7B model loaded on a GPU and generation per adapter.
